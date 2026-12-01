@@ -149,8 +149,13 @@ class _EnclosureGlowPainter extends CustomPainter {
       final status = statuses[hotspot.enclosureNr];
       if (status == null) continue;
 
+      // Aussparungen (z. B. Gehege 29 in 25) per even-odd-Füllung frei lassen
       final path = Path()
+        ..fillType = PathFillType.evenOdd
         ..addPolygon([for (final p in hotspot.points) p * scale], true);
+      for (final hole in hotspot.holes) {
+        path.addPolygon([for (final p in hole) p * scale], true);
+      }
 
       // Rot pulsiert stärker als Gelb; Grün leuchtet ruhig.
       final intensity = switch (status) {

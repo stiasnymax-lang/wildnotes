@@ -13,10 +13,18 @@ const double kMapImageWidth = 1080;
 const double kMapImageHeight = 1920;
 
 class PolygonHotspot {
-  const PolygonHotspot(this.enclosureNr, this.points);
+  const PolygonHotspot(this.enclosureNr, this.points, {this.holes = const []});
 
   final int enclosureNr;
   final List<Offset> points;
+
+  /// Aussparungen: Bereiche innerhalb des Umrisses, die zu einem anderen
+  /// Gehege gehören (z. B. Gehege 29 innerhalb von Gehege 25).
+  final List<List<Offset>> holes;
+
+  bool contains(Offset point) =>
+      pointInPolygon(point, points) &&
+      !holes.any((hole) => pointInPolygon(point, hole));
 }
 
 /// Liefert die Gehege-Nummer zum Punkt [imagePoint] (in Bildpixeln)
@@ -24,7 +32,7 @@ class PolygonHotspot {
 int? findEnclosureByImagePoint(Offset imagePoint) {
   final p = imagePoint * kHotspotScale;
   for (final hotspot in kHotspots) {
-    if (pointInPolygon(p, hotspot.points)) return hotspot.enclosureNr;
+    if (hotspot.contains(p)) return hotspot.enclosureNr;
   }
   return null;
 }
@@ -69,13 +77,17 @@ const List<PolygonHotspot> kHotspots = [
     Offset(2031, 2047),
     Offset(2131, 1908),
   ]),
+  // Seit Dez. 2026 ohne die untere linke Ecke (jetzt Gehege 28)
   PolygonHotspot(4, [
-    Offset(2367, 1622),
-    Offset(2136, 1913),
-    Offset(2031, 2047),
-    Offset(1885, 2207),
-    Offset(2031, 2388),
-    Offset(2504, 1845),
+    Offset(2376, 1630),
+    Offset(2357, 1635),
+    Offset(2034, 2050),
+    Offset(1969, 2110),
+    Offset(1984, 2142),
+    Offset(2118, 2284),
+    Offset(2132, 2284),
+    Offset(2557, 1845),
+    Offset(2552, 1827),
   ]),
   PolygonHotspot(5, [
     Offset(1390, 1822),
@@ -212,12 +224,24 @@ const List<PolygonHotspot> kHotspots = [
     Offset(1247, 3779),
     Offset(942, 3840),
   ]),
-  PolygonHotspot(25, [
-    Offset(766, 2898),
-    Offset(1074, 2858),
-    Offset(1156, 3195),
-    Offset(795, 3248),
-  ]),
+  // Gehege 29 liegt innerhalb von 25 und ist daher ausgespart
+  PolygonHotspot(
+    25,
+    [
+      Offset(766, 2898),
+      Offset(1074, 2858),
+      Offset(1156, 3195),
+      Offset(795, 3248),
+    ],
+    holes: [
+      [
+        Offset(1040, 3071),
+        Offset(856, 3090),
+        Offset(853, 3171),
+        Offset(1053, 3150),
+      ],
+    ],
+  ),
   PolygonHotspot(26, [
     Offset(708, 2648),
     Offset(911, 2598),
@@ -245,5 +269,22 @@ const List<PolygonHotspot> kHotspots = [
     Offset(1563, 3811),
     Offset(1563, 3751),
     Offset(1529, 3748),
+  ]),
+  // Neu (Dez. 2026): aus dem Kartenbild ausgelesen
+  PolygonHotspot(28, [
+    Offset(1958, 2121),
+    Offset(1866, 2205),
+    Offset(1866, 2218),
+    Offset(2029, 2378),
+    Offset(2040, 2378),
+    Offset(2121, 2294),
+    Offset(2121, 2281),
+    Offset(1971, 2121),
+  ]),
+  PolygonHotspot(29, [
+    Offset(1040, 3071),
+    Offset(856, 3090),
+    Offset(853, 3171),
+    Offset(1053, 3150),
   ]),
 ];
